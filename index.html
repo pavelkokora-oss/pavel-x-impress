@@ -294,7 +294,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap"><style>
   .ba-wrap { margin-top:28px; }
   .ba { position:relative; border-radius:var(--card-radius, 14px); overflow:hidden; box-shadow:var(--card-shadow, none);
-        user-select:none; -webkit-user-select:none; touch-action:pan-y; cursor:ew-resize; --pos:50%; }
+        user-select:none; -webkit-user-select:none; touch-action:pan-y; cursor:default; --pos:50%; }
   .ba-layer { padding:22px 0 8px; }
   .ba-after { background:var(--card-bg, #fff); color:var(--ink); }
   .ba-before { position:absolute; inset:0; background:#e9e6e4; color:var(--ink);
@@ -318,6 +318,9 @@
   .ba-knob { position:absolute; top:50%; left:var(--pos); width:56px; height:56px; margin:-28px 0 0 -28px; border-radius:50%;
              background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center;
              font-size:28px; box-shadow:0 4px 14px rgba(0,0,0,.25); outline:none; }
+  .ba-knob { touch-action:none; cursor:grab; }
+  .ba-knob:active { cursor:grabbing; }
+  .ba-knob::after { content:""; position:absolute; inset:-14px; border-radius:50%; }
   .ba-knob:focus-visible { box-shadow:0 0 0 4px rgba(0,0,0,.3); }
   .ba-hint { margin-top:12px; font-size:13px; color:var(--muted); text-align:center; }
   .ba-cell.head { font-family:'Caveat', 'Segoe Print', cursive; font-weight:700; font-size:34px; line-height:1; }
@@ -369,7 +372,11 @@
       knob.setAttribute('aria-valuenow', Math.round(pos));
     }
     function at(ev) { var r = box.getBoundingClientRect(); set((ev.clientX - r.left) / r.width * 100); }
-    box.addEventListener('pointerdown', function (ev) { drag = true; box.setPointerCapture(ev.pointerId); at(ev); });
+    box.addEventListener('pointerdown', function (ev) {
+      // only the red knob moves the line (mouse and touch), clicks and scrolls elsewhere do nothing
+      if (!knob.contains(ev.target)) return;
+      drag = true; box.setPointerCapture(ev.pointerId); at(ev);
+    });
     box.addEventListener('pointermove', function (ev) { if (drag) at(ev); });
     box.addEventListener('pointerup', function () { drag = false; });
     box.addEventListener('pointercancel', function () { drag = false; });
